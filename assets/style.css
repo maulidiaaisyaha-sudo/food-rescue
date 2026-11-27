@@ -1,0 +1,62 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #f5f7f4; color: #1f2d24; }
+a { color: #1f7a4d; }
+.topbar { background: #1f7a4d; padding: 0 32px; display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+.brand { color: #fff; font-weight: 700; font-size: 18px; padding: 15px 0; text-decoration: none; }
+.nav a { color: #d7eee0; text-decoration: none; font-size: 14px; padding: 17px 10px; display: inline-block; }
+.nav a:hover { color: #fff; }
+.nav a.aktif { color: #fff; font-weight: 600; box-shadow: inset 0 -3px 0 #fff; }
+.container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 0 0 14px; }
+h3 { font-size: 15px; margin: 18px 0 8px; }
+.sub { color: #5b6b61; margin: 0 0 20px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; color: #1f7a4d; background: #e3f5ea; border-radius: 4px; padding: 2px 7px; margin-left: 6px; vertical-align: middle; }
+.card { background: #fff; border: 1px solid #dfe6e1; border-radius: 10px; padding: 20px; margin-bottom: 20px; overflow-x: auto; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stats .card { margin: 0; padding: 16px; }
+.label { color: #5b6b61; font-size: 13px; }
+.value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 9px 10px; border-bottom: 1px solid #e5ebe7; text-align: left; font-size: 13.5px; vertical-align: middle; }
+th { background: #eef4f0; white-space: nowrap; }
+.num { text-align: right; }
+tr.pilih td { background: #f1f8f3; }
+tr.subtotal td { background: #f6f8f6; font-weight: 600; }
+form.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 18px; }
+form.inline { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid #cdd8d1; border-radius: 6px; font-size: 14px; font-family: inherit; background: #fff; }
+form.inline input, form.inline select { width: auto; min-width: 140px; }
+.full { grid-column: 1 / -1; }
+.btn { display: inline-block; padding: 7px 14px; border-radius: 6px; border: 1px solid transparent; font-size: 13px;
+       cursor: pointer; text-decoration: none; background: #1f7a4d; color: #fff; }
+.btn-light { background: #fff; color: #1f2d24; border-color: #cdd8d1; }
+.btn-danger { background: #c0392b; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.aksi { white-space: nowrap; }
+.aksi form { display: inline; }
+.alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 14px; }
+.alert-sukses { background: #e3f5ea; border: 1px solid #a9dcbc; color: #1d5e3a; }
+.alert-gagal { background: #fdecea; border: 1px solid #f1b0a8; color: #8a2a1f; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #eee; color: #555; }
+.b-diproses, .b-diajukan, .b-pending, .b-dipesan { background: #fff3d6; color: #8a5a00; }
+.b-siap-diambil, .b-disetujui { background: #dcecff; color: #1d4f91; }
+.b-selesai, .b-lunas, .b-tersedia, .b-verified, .b-disalurkan { background: #e3f5ea; color: #1d5e3a; }
+.b-dibatalkan, .b-habis { background: #f0f0f0; color: #666; }
+.b-belum-bayar, .b-kedaluwarsa, .b-ditolak, .b-rejected { background: #fdecea; color: #8a2a1f; }
+.b-refund { background: #efe6fb; color: #5b3593; }
+.hint { font-size: 12px; color: #6b7a70; }
+.empty { text-align: center; color: #6b7a70; padding: 20px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.head h2 { margin: 0; }
+.baris { display: flex; gap: 10px; margin-bottom: 8px; }
+.baris select { flex: 1; }
+.baris input { width: 110px; }
+.chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.chip { background: #fff; border: 1px solid #dfe6e1; border-radius: 8px; padding: 8px 14px; font-size: 13px; }
+.chip b { font-size: 16px; margin-left: 4px; }
+.dua { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.sub-form { display: none; }
+details.card summary { cursor: pointer; font-size: 16px; }
+.sub-form.tampil { display: contents; }
