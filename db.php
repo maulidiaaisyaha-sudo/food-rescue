@@ -38,6 +38,15 @@ $konfigurasi_db = [
     'password' => env_db('DB_PASSWORD', ''),
     'sslmode'  => env_db('DB_SSLMODE', 'prefer'),   // Supabase/Neon: isi "require"
 ];
+// Library PostgreSQL bawaan runtime Vercel kadang gagal mencari alamat host (DNS) walau PHP bisa.
+// Karena itu PHP mencarikan IP-nya dan memberikannya lewat hostaddr; nama host tetap dipakai untuk SSL.
+$host_db = $konfigurasi_db['host'];
+$ip_db = null;
+if (!filter_var($host_db, FILTER_VALIDATE_IP) && $host_db !== 'localhost') {
+    $hasil_dns = gethostbyname($host_db);
+    if ($hasil_dns !== $host_db) $ip_db = $hasil_dns;
+}
+if ($ip_db !== null) $konfigurasi_db['hostaddr'] = $ip_db;
 $dsn = implode(' ', array_map(fn($k, $v) => $k . '=' . kutip_pg($v), array_keys($konfigurasi_db), $konfigurasi_db));
 
 // Di hosting, variabel yang belum diisi langsung disebutkan namanya (tanpa nilai).
@@ -59,6 +68,7 @@ if (!$conn) {
         'Tenant or user not found'       => 'DB_USER salah (harus berbentuk postgres.xxxx untuk pooler Supabase)',
         'tenant'                         => 'DB_USER salah (harus berbentuk postgres.xxxx untuk pooler Supabase)',
         'could not translate host name'  => 'DB_HOST salah atau tidak ditemukan',
+        'does not exist'                 => 'DB_NAME salah (untuk Supabase isi: postgres)',
         'timeout expired'                => 'server database tidak merespons (cek DB_HOST/DB_PORT, atau project Supabase di-pause)',
         'Connection refused'             => 'port ditolak (cek DB_PORT)',
         'SSL'                            => 'masalah SSL (cek DB_SSLMODE)',
@@ -66,6 +76,9 @@ if (!$conn) {
     ];
     $ringkas = 'lihat detail di Logs';
     foreach ($sebab as $pola => $arti) if (stripos($galat, $pola) !== false) { $ringkas = $arti; break; }
+    // Host bukan rahasia: tampilkan nilai yang terbaca agar salah ketik mudah terlihat.
+    $ringkas .= '. DB_HOST terbaca: "' . htmlspecialchars($host_db) . '"'
+              . ($ip_db ? " (IP $ip_db)" : ' (alamat tidak ditemukan oleh PHP)');
     http_response_code(500);
     die('Koneksi database gagal: ' . $ringkas . '.' . ($di_hosting ? '' : ' Detail: ' . htmlspecialchars($galat)));
 }
