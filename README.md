@@ -1,6 +1,6 @@
 # Food Rescue Platform
 
-Aplikasi web CRUD untuk basis data *Food Rescue Platform*, yaitu platform penyelamatan makanan surplus yang
+Aplikasi web CRUD untuk basis data _Food Rescue Platform_, yaitu platform penyelamatan makanan surplus yang
 menghubungkan mitra penjual, pembeli umum, dan lembaga sosial.
 
 Proyek Basis Data KOM120F, Paralel P6, Kelompok 7, Program Studi Statistika dan Sains Data, IPB University.
@@ -11,27 +11,27 @@ Proyek Basis Data KOM120F, Paralel P6, Kelompok 7, Program Studi Statistika dan 
 
 ## Fitur
 
-| Menu | Isi |
-|---|---|
-| Dashboard | Ringkasan pesanan, mitra, pengguna, dan produk; produk tersedia yang paling cepat kedaluwarsa |
-| Pesanan | Membuat pesanan (produk satuan atau paket Mystery Box), mengubah status, dan mengelola item |
-| Produk | Produk Siap Saji / Bahan Mentah beserta stok dan status |
-| Mitra | Data mitra penjual |
-| Pengguna | Pembeli Umum dan Lembaga Sosial, referral, verifikasi lembaga |
-| Mystery Box | Paket dan isinya |
-| Klaim Donasi | Klaim makanan oleh lembaga sosial |
-| Harga & Diskon | Penurunan harga dan riwayat harga temporal |
-| Laporan | Volume makanan terselamatkan dan dampak emisi, rekap penjualan mitra, penyaluran donasi, pengguna dengan pesanan terbanyak (kupon apresiasi) |
+| Menu           | Isi                                                                                                                                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard      | Ringkasan pesanan, mitra, pengguna, dan produk; produk tersedia yang paling cepat kedaluwarsa                                                |
+| Pesanan        | Membuat pesanan (produk satuan atau paket Mystery Box), mengubah status, dan mengelola item                                                  |
+| Produk         | Produk Siap Saji / Bahan Mentah beserta stok dan status                                                                                      |
+| Mitra          | Data mitra penjual                                                                                                                           |
+| Pengguna       | Pembeli Umum dan Lembaga Sosial, referral, verifikasi lembaga                                                                                |
+| Mystery Box    | Paket dan isinya                                                                                                                             |
+| Klaim Donasi   | Klaim makanan oleh lembaga sosial                                                                                                            |
+| Harga & Diskon | Penurunan harga dan riwayat harga temporal                                                                                                   |
+| Laporan        | Volume makanan terselamatkan dan dampak emisi, rekap penjualan mitra, penyaluran donasi, pengguna dengan pesanan terbanyak (kupon apresiasi) |
 
 ### Aturan bisnis (Laporan 3, Tabel 2)
 
-| Aturan | Implementasi di database |
-|---|---|
-| BR-1: Maks. 3 pesanan aktif per pembeli | Trigger `trg_cek_pesanan_aktif` + partial index `idx_pesanan_aktif` |
-| BR-2: Produk kedaluwarsa nonaktif | Procedure `sp_nonaktifkan_kedaluwarsa`, trigger `trg_cek_stok_detail` |
-| BR-3: Lembaga terverifikasi, maks. 50 porsi/hari | CHECK `jumlah_klaim`, trigger `trg_validasi_klaim` |
-| BR-4: Transisi status produk | Trigger `trg_status_stok` |
-| BR-5: Harga turun 20% tiap 2 jam menjelang tutup | Procedure `sp_harga_dinamis` + `riwayat_harga_temporal` |
+| Aturan                                           | Implementasi di database                                              |
+| ------------------------------------------------ | --------------------------------------------------------------------- |
+| BR-1: Maks. 3 pesanan aktif per pembeli          | Trigger `trg_cek_pesanan_aktif` + partial index `idx_pesanan_aktif`   |
+| BR-2: Produk kedaluwarsa nonaktif                | Procedure `sp_nonaktifkan_kedaluwarsa`, trigger `trg_cek_stok_detail` |
+| BR-3: Lembaga terverifikasi, maks. 50 porsi/hari | CHECK `jumlah_klaim`, trigger `trg_validasi_klaim`                    |
+| BR-4: Transisi status produk                     | Trigger `trg_status_stok`                                             |
+| BR-5: Harga turun 20% tiap 2 jam menjelang tutup | Procedure `sp_harga_dinamis` + `riwayat_harga_temporal`               |
 
 Kedua procedure dipanggil setiap kali halaman dibuka (`index.php`).
 
@@ -80,16 +80,16 @@ Kedua procedure dipanggil setiap kali halaman dibuka (`index.php`).
    ```
    Perintah ini menghasilkan `sql/supabase_import.sql`. Impor file tersebut lewat Supabase SQL Editor atau `psql`.
    Skrip ini juga menutup akses Data API publik Supabase (role `anon`/`authenticated`).
-3. **Vercel.** Import repo ini dan biarkan Framework Preset = *Other*. Isi Environment Variables:
+3. **Vercel.** Import repo ini dan biarkan Framework Preset = _Other_. Isi Environment Variables:
 
-   | Key | Nilai |
-   |---|---|
-   | `DB_HOST` | host Session pooler, misalnya `aws-1-ap-southeast-1.pooler.supabase.com` |
-   | `DB_PORT` | `5432` (bukan 6543) |
-   | `DB_NAME` | `postgres` |
-   | `DB_USER` | `postgres.<project-ref>` |
-   | `DB_PASSWORD` | password database Supabase |
-   | `DB_SSLMODE` | `require` |
+   | Key           | Nilai                                                                    |
+   | ------------- | ------------------------------------------------------------------------ |
+   | `DB_HOST`     | host Session pooler, misalnya `aws-1-ap-southeast-1.pooler.supabase.com` |
+   | `DB_PORT`     | `5432` (bukan 6543)                                                      |
+   | `DB_NAME`     | `postgres`                                                               |
+   | `DB_USER`     | `postgres.<project-ref>`                                                 |
+   | `DB_PASSWORD` | password database Supabase                                               |
+   | `DB_SSLMODE`  | `require`                                                                |
 
    Setiap kali Environment Variables diubah, lakukan **Redeploy**.
 
@@ -101,4 +101,3 @@ Setiap `git push` ke `main` otomatis memperbarui website di Vercel.
   mendapat pembaruan.
 - Pesan sukses/gagal disimpan di cookie (bukan session), karena server Vercel tidak menyimpan session antar-request.
 - Zona waktu PHP dan database dikunci ke WIB (`APP_TIMEZONE`, default `Asia/Jakarta`).
-- **Aplikasi belum memiliki login.** Jangan membuka link produksi untuk umum tanpa proteksi tambahan.
