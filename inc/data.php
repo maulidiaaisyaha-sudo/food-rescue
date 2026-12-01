@@ -1,6 +1,5 @@
 <?php
-$flash = $_SESSION['flash'] ?? null;
-unset($_SESSION['flash']);
+$flash = ambil_flash();
 $G = array_map(fn($x) => is_array($x) ? $x : trim((string) $x), $_GET);
 $url_kini = 'index.php?' . http_build_query($_GET);
 $sekarang = date('Y-m-d\TH:i');

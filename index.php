@@ -1,8 +1,9 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
-session_start();
 include __DIR__ . '/db.php';
+// Detail error hanya ditampilkan di laptop; di Vercel (VERCEL=1) atau APP_ENV=production disembunyikan.
+$produksi = getenv('VERCEL') || getenv('APP_ENV') === 'production';
+ini_set('display_errors', $produksi ? '0' : '1');
 
 @pg_query($conn, 'CALL sp_nonaktifkan_kedaluwarsa(LOCALTIMESTAMP::timestamp)');
 @pg_query($conn, 'CALL sp_harga_dinamis(LOCALTIMESTAMP::timestamp)');

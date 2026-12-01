@@ -8,6 +8,7 @@ $KATEGORI        = ['Siap Saji', 'Bahan Mentah'];
 $STATUS_VERIF    = ['Pending', 'Verified', 'Rejected'];
 $STATUS_KLAIM    = ['Diajukan', 'Disetujui', 'Disalurkan', 'Ditolak'];
 $KG_PER_PORSI    = 0.4;
+$POIN_REFERRAL   = 10;
 $FAKTOR_EMISI    = 2.5;
 
 $MENU = [

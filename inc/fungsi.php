@@ -5,6 +5,23 @@ function angka($n, $d = 0) { return number_format((float) $n, $d, ',', '.'); }
 function tgl($s, $f = 'd-m-Y H:i') { return $s ? date($f, strtotime($s)) : '-'; }
 function v($arr, $k, $def = '') { return $arr[$k] ?? $def; }
 
+// Pesan sukses/gagal disimpan di cookie (bukan $_SESSION) karena di Vercel tiap request
+// bisa dilayani server berbeda sehingga file session tidak terbawa.
+function set_flash($jenis, $pesan)
+{
+    $isi = json_encode([$jenis === 'sukses' ? 'sukses' : 'gagal', mb_substr((string) $pesan, 0, 1500)]);
+    setcookie('flash', $isi, ['path' => '/', 'httponly' => true, 'samesite' => 'Lax',
+                              'secure' => !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https']);
+}
+function ambil_flash()
+{
+    if (!isset($_COOKIE['flash'])) return null;
+    setcookie('flash', '', ['expires' => 1, 'path' => '/']);
+    $f = json_decode((string) $_COOKIE['flash'], true);
+    if (!is_array($f) || count($f) !== 2 || !in_array($f[0], ['sukses', 'gagal'], true) || !is_string($f[1])) return null;
+    return $f;
+}
+
 function q($conn, $sql, $params = [])
 {
     $r = @pg_query_params($conn, $sql, $params);
@@ -70,11 +87,14 @@ function form_pengguna($edit, $opsi_referral, $STATUS_VERIF, $menu_asal, $kembal
                 <div class="hint"><?= $edit ? 'Kosongkan bila tidak diganti. ' : '' ?>Disimpan sebagai hash SHA-256.</div></div>
             <div><label>Kontak</label><input name="kontak" maxlength="15" value="<?= e(v($f, 'kontak')) ?>"></div>
             <div><label>Direferensikan oleh</label><select name="id_referral"><option value="">-- tidak ada --</option>
-                <?= opsi(array_diff_key($opsi_referral, [v($f, 'id_pengguna') => 1]), v($f, 'id_referral')) ?></select></div>
+                <?= opsi(array_diff_key($opsi_referral, [v($f, 'id_pengguna') => 1]), v($f, 'id_referral')) ?></select>
+                <?php if (!$edit): ?><div class="hint">Pembeli yang mereferensikan mendapat <?= e($GLOBALS['POIN_REFERRAL']) ?> poin reward.</div><?php endif; ?></div>
 
             <div class="sub-form <?= $jenis === 'Pembeli Umum' ? 'tampil' : '' ?>" id="f-pembeli">
+                <?php if ($edit): ?>
                 <div><label>Poin reward</label><input type="number" min="0" name="poin_reward" value="<?= e(v($f, 'poin_reward', 0)) ?>"></div>
-                <div style="grid-column: span 2"><label>Alamat pengiriman</label><input name="alamat_pengiriman" value="<?= e(v($f, 'alamat_pengiriman')) ?>"></div>
+                <?php endif; ?>
+                <div style="grid-column: span <?= $edit ? 2 : 3 ?>"><label>Alamat pengiriman</label><input name="alamat_pengiriman" value="<?= e(v($f, 'alamat_pengiriman')) ?>"></div>
             </div>
             <div class="sub-form <?= $jenis === 'Lembaga Sosial' ? 'tampil' : '' ?>" id="f-lembaga">
                 <div><label>Nomor izin *</label><input name="no_izin" value="<?= e(v($f, 'no_izin')) ?>"></div>

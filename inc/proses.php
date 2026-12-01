@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($errors) {
-        $_SESSION['flash'] = ['gagal', implode(' ', $errors)];
+        set_flash('gagal', implode(' ', $errors));
         if (isset($P['kembali'])) $balik = $P['kembali'];
         header("Location: $balik");
         exit;
@@ -204,7 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($P['jenis'] === 'Pembeli Umum') {
                     q($conn, 'INSERT INTO pembeli_umum (id_pengguna, poin_reward, alamat_pengiriman) VALUES ($1,$2,$3)
                               ON CONFLICT (id_pengguna) DO UPDATE SET poin_reward = EXCLUDED.poin_reward, alamat_pengiriman = EXCLUDED.alamat_pengiriman',
-                      [$uid, (int) ($P['poin_reward'] ?: 0), n($P['alamat_pengiriman'])]);
+                      [$uid, empty($P['id_pengguna']) ? 0 : (int) ($P['poin_reward'] ?: 0), n($P['alamat_pengiriman'])]);
                 } elseif ($P['jenis'] === 'Lembaga Sosial') {
                     q($conn, 'INSERT INTO lembaga_sosial (id_pengguna, no_izin, kapasitas_penerimaan, status_verifikasi) VALUES ($1,$2,$3,$4)
                               ON CONFLICT (id_pengguna) DO UPDATE SET no_izin = EXCLUDED.no_izin,
@@ -212,6 +212,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                       [$uid, $P['no_izin'], (int) $P['kapasitas_penerimaan'], $P['status_verifikasi'] ?: 'Pending']);
                 }
                 $pesan = empty($P['id_pengguna']) ? 'Pengguna baru berhasil ditambahkan.' : 'Data pengguna berhasil diperbarui.';
+                if (empty($P['id_pengguna']) && $ref !== null) {
+                    $r = q($conn, 'UPDATE pembeli_umum SET poin_reward = poin_reward + $1 WHERE id_pengguna = $2', [$POIN_REFERRAL, (int) $ref]);
+                    if (pg_affected_rows($r) > 0) {
+                        $perujuk = satu($conn, 'SELECT nama_lengkap FROM pengguna WHERE id_pengguna = $1', [(int) $ref]);
+                        $pesan .= ' ' . $perujuk['nama_lengkap'] . ' mendapat ' . $POIN_REFERRAL . ' poin reward referral.';
+                    }
+                }
                 if (empty($P['id_pengguna']) && ($P['menu'] ?? '') === 'pesanan') {
                     if ($P['jenis'] === 'Pembeli Umum') {
                         $pesan .= ' ' . $P['nama_lengkap'] . ' sudah terpilih sebagai pembeli di form pesanan.';
@@ -347,10 +354,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('Aksi tidak dikenal.');
         }
         q($conn, 'COMMIT');
-        $_SESSION['flash'] = ['sukses', $pesan];
+        set_flash('sukses', $pesan);
     } catch (RuntimeException $ex) {
         pg_query($conn, 'ROLLBACK');
-        $_SESSION['flash'] = ['gagal', 'Ditolak: ' . $ex->getMessage()];
+        set_flash('gagal', 'Ditolak: ' . $ex->getMessage());
         if (isset($P['kembali'])) $balik = $P['kembali'];
         elseif ($id && in_array($aksi, ['tambah_item', 'update_item', 'hapus_item'], true)) $balik = "index.php?menu=pesanan&lihat=$id#detail";
     }

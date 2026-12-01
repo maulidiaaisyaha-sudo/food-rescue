@@ -1,0 +1,4 @@
+# Lindungi file konfigurasi saat dijalankan di XAMPP/Apache
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

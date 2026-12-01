@@ -1,0 +1,6 @@
+# Kredensial lokal - jangan pernah di-commit
+.env
+.vercel
+.vscode
+# Hasil ekspor database (berisi data pengguna)
+sql/supabase_import.sql

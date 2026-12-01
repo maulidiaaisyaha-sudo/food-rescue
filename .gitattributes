@@ -1,0 +1,2 @@
+# Skrip bash harus berakhiran LF agar bisa dijalankan Git Bash/Linux
+*.sh text eol=lf
