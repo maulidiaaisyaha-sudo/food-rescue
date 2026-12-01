@@ -4,3 +4,4 @@
 .vscode
 # Hasil ekspor database (berisi data pengguna)
 sql/supabase_import.sql
+.env.supabase
