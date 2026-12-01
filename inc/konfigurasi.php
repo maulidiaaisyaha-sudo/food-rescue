@@ -1,6 +1,6 @@
 <?php
 $STATUS_PESANAN  = ['Diproses', 'Siap Diambil', 'Selesai', 'Dibatalkan'];
-$STATUS_AKTIF    = ['Diproses', 'Siap Diambil'];     
+$STATUS_AKTIF    = ['Diproses', 'Siap Diambil'];
 $STATUS_BAYAR    = ['Belum Bayar', 'Lunas', 'Refund'];
 $METODE_BAYAR    = ['Tunai', 'Transfer Bank', 'E-Wallet', 'QRIS'];
 $STATUS_PRODUK   = ['Tersedia', 'Dipesan', 'Habis', 'Kedaluwarsa'];
