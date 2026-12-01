@@ -1,10 +1,7 @@
-# Kredensial — jangan pernah di-commit
 .env
 .env.supabase
 
-# Hasil ekspor database (berisi data pengguna; buat ulang dengan sql/ekspor-supabase)
 sql/supabase_import.sql
 
-# Pengaturan editor & Vercel CLI lokal
 .vscode/
 .vercel/

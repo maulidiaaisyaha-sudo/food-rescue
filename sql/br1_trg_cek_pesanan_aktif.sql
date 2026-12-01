@@ -1,8 +1,3 @@
--- BR-1: Seorang pembeli tidak boleh memiliki lebih dari 3 pesanan aktif
--- (status 'Diproses' atau 'Siap Diambil') dalam satu waktu.
--- Implementasi sesuai Laporan 3, Tabel 2: trigger trg_cek_pesanan_aktif
--- (BEFORE INSERT Pesanan) + partial index idx_pesanan_aktif.
-
 CREATE OR REPLACE FUNCTION fn_cek_pesanan_aktif()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -13,10 +8,8 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  -- Kunci baris pengguna agar dua INSERT bersamaan tidak sama-sama lolos.
   PERFORM 1 FROM Pengguna WHERE ID_Pengguna = NEW.ID_Pengguna FOR UPDATE;
 
-  -- Memakai partial index idx_pesanan_aktif.
   SELECT COUNT(*) INTO v_aktif FROM Pesanan
   WHERE ID_Pengguna = NEW.ID_Pengguna
     AND status_pesanan IN ('Diproses', 'Siap Diambil');
