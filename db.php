@@ -19,7 +19,12 @@ if (is_readable($berkas_env)) {
 function env_db($kunci, $bawaan = null)
 {
     $nilai = getenv($kunci);
-    return ($nilai === false || $nilai === '') ? $bawaan : $nilai;
+    if ($nilai === false) return $bawaan;
+    $nilai = trim($nilai);   // buang spasi/enter yang ikut ter-copy saat mengisi Environment Variables
+    if (strlen($nilai) >= 2 && ($nilai[0] === '"' || $nilai[0] === "'") && substr($nilai, -1) === $nilai[0]) {
+        $nilai = substr($nilai, 1, -1);
+    }
+    return $nilai === '' ? $bawaan : $nilai;
 }
 
 // Nilai di pg_connect dibungkus kutip tunggal agar password berisi spasi/kutip tetap terbaca benar.
@@ -35,10 +40,34 @@ $konfigurasi_db = [
 ];
 $dsn = implode(' ', array_map(fn($k, $v) => $k . '=' . kutip_pg($v), array_keys($konfigurasi_db), $konfigurasi_db));
 
+// Di hosting, variabel yang belum diisi langsung disebutkan namanya (tanpa nilai).
+$di_hosting = getenv('VERCEL') || getenv('APP_ENV') === 'production';
+$belum_diisi = array_filter(['DB_HOST', 'DB_USER', 'DB_PASSWORD'], fn($k) => env_db($k) === null);
+if ($di_hosting && $belum_diisi) {
+    http_response_code(500);
+    die('Koneksi database gagal: Environment Variable belum diisi: ' . implode(', ', $belum_diisi)
+        . '. Isi di Vercel (Settings > Environment Variables), lalu Redeploy.');
+}
+
 $conn = @pg_connect($dsn);
 if (!$conn) {
+    $galat = (string) (error_get_last()['message'] ?? 'tidak diketahui');
+    error_log('pg_connect gagal: ' . $galat);   // detail lengkap: Vercel > Logs
+    // Ringkasan aman untuk ditampilkan (tidak memuat password).
+    $sebab = [
+        'password authentication failed' => 'password atau user salah (cek DB_PASSWORD dan DB_USER)',
+        'Tenant or user not found'       => 'DB_USER salah (harus berbentuk postgres.xxxx untuk pooler Supabase)',
+        'tenant'                         => 'DB_USER salah (harus berbentuk postgres.xxxx untuk pooler Supabase)',
+        'could not translate host name'  => 'DB_HOST salah atau tidak ditemukan',
+        'timeout expired'                => 'server database tidak merespons (cek DB_HOST/DB_PORT, atau project Supabase di-pause)',
+        'Connection refused'             => 'port ditolak (cek DB_PORT)',
+        'SSL'                            => 'masalah SSL (cek DB_SSLMODE)',
+        'sslmode'                        => 'masalah SSL (cek DB_SSLMODE)',
+    ];
+    $ringkas = 'lihat detail di Logs';
+    foreach ($sebab as $pola => $arti) if (stripos($galat, $pola) !== false) { $ringkas = $arti; break; }
     http_response_code(500);
-    die('Koneksi database gagal. Periksa konfigurasi DB_HOST/DB_USER/DB_PASSWORD.');
+    die('Koneksi database gagal: ' . $ringkas . '.' . ($di_hosting ? '' : ' Detail: ' . htmlspecialchars($galat)));
 }
 
 pg_query($conn, "SET search_path TO public");
