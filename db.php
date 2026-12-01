@@ -1,7 +1,4 @@
 <?php
-// Kredensial database TIDAK ditulis di sini.
-// - Lokal (XAMPP): isi file .env di folder proyek (lihat .env.example). File .env tidak di-upload ke GitHub.
-// - Vercel: isi Environment Variables di dashboard (Settings > Environment Variables).
 
 $berkas_env = __DIR__ . '/.env';
 if (is_readable($berkas_env)) {
@@ -20,14 +17,13 @@ function env_db($kunci, $bawaan = null)
 {
     $nilai = getenv($kunci);
     if ($nilai === false) return $bawaan;
-    $nilai = trim($nilai);   // buang spasi/enter yang ikut ter-copy saat mengisi Environment Variables
+    $nilai = trim($nilai);
     if (strlen($nilai) >= 2 && ($nilai[0] === '"' || $nilai[0] === "'") && substr($nilai, -1) === $nilai[0]) {
         $nilai = substr($nilai, 1, -1);
     }
     return $nilai === '' ? $bawaan : $nilai;
 }
 
-// Nilai di pg_connect dibungkus kutip tunggal agar password berisi spasi/kutip tetap terbaca benar.
 function kutip_pg($nilai) { return "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], (string) $nilai) . "'"; }
 
 $konfigurasi_db = [
@@ -36,10 +32,8 @@ $konfigurasi_db = [
     'dbname'   => env_db('DB_NAME', 'food_rescue_platform'),
     'user'     => env_db('DB_USER', 'postgres'),
     'password' => env_db('DB_PASSWORD', ''),
-    'sslmode'  => env_db('DB_SSLMODE', 'prefer'),   // Supabase/Neon: isi "require"
+    'sslmode'  => env_db('DB_SSLMODE', 'prefer'),
 ];
-// Library PostgreSQL bawaan runtime Vercel kadang gagal mencari alamat host (DNS) walau PHP bisa.
-// Karena itu PHP mencarikan IP-nya dan memberikannya lewat hostaddr; nama host tetap dipakai untuk SSL.
 $host_db = $konfigurasi_db['host'];
 $ip_db = null;
 if (!filter_var($host_db, FILTER_VALIDATE_IP) && $host_db !== 'localhost') {
@@ -49,7 +43,6 @@ if (!filter_var($host_db, FILTER_VALIDATE_IP) && $host_db !== 'localhost') {
 if ($ip_db !== null) $konfigurasi_db['hostaddr'] = $ip_db;
 $dsn = implode(' ', array_map(fn($k, $v) => $k . '=' . kutip_pg($v), array_keys($konfigurasi_db), $konfigurasi_db));
 
-// Di hosting, variabel yang belum diisi langsung disebutkan namanya (tanpa nilai).
 $di_hosting = getenv('VERCEL') || getenv('APP_ENV') === 'production';
 $belum_diisi = array_filter(['DB_HOST', 'DB_USER', 'DB_PASSWORD'], fn($k) => env_db($k) === null);
 if ($di_hosting && $belum_diisi) {
@@ -61,8 +54,7 @@ if ($di_hosting && $belum_diisi) {
 $conn = @pg_connect($dsn);
 if (!$conn) {
     $galat = (string) (error_get_last()['message'] ?? 'tidak diketahui');
-    error_log('pg_connect gagal: ' . $galat);   // detail lengkap: Vercel > Logs
-    // Ringkasan aman untuk ditampilkan (tidak memuat password).
+    error_log('pg_connect gagal: ' . $galat);
     $sebab = [
         'password authentication failed' => 'password atau user salah (cek DB_PASSWORD dan DB_USER)',
         'Tenant or user not found'       => 'DB_USER salah (harus berbentuk postgres.xxxx untuk pooler Supabase)',
@@ -76,7 +68,6 @@ if (!$conn) {
     ];
     $ringkas = 'lihat detail di Logs';
     foreach ($sebab as $pola => $arti) if (stripos($galat, $pola) !== false) { $ringkas = $arti; break; }
-    // Host bukan rahasia: tampilkan nilai yang terbaca agar salah ketik mudah terlihat.
     $ringkas .= '. DB_HOST terbaca: "' . htmlspecialchars($host_db) . '"'
               . ($ip_db ? " (IP $ip_db)" : ' (alamat tidak ditemukan oleh PHP)');
     http_response_code(500);
@@ -84,7 +75,6 @@ if (!$conn) {
 }
 
 pg_query($conn, "SET search_path TO public");
-// Server Vercel & Supabase memakai UTC; samakan ke WIB agar harga dinamis, kedaluwarsa, dan tanggal pesanan tepat.
 $zona_waktu = env_db('APP_TIMEZONE', 'Asia/Jakarta');
 date_default_timezone_set($zona_waktu);
 pg_query_params($conn, 'SELECT set_config($1, $2, false)', ['TimeZone', $zona_waktu]);

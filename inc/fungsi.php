@@ -5,8 +5,6 @@ function angka($n, $d = 0) { return number_format((float) $n, $d, ',', '.'); }
 function tgl($s, $f = 'd-m-Y H:i') { return $s ? date($f, strtotime($s)) : '-'; }
 function v($arr, $k, $def = '') { return $arr[$k] ?? $def; }
 
-// Pesan sukses/gagal disimpan di cookie (bukan $_SESSION) karena di Vercel tiap request
-// bisa dilayani server berbeda sehingga file session tidak terbawa.
 function set_flash($jenis, $pesan)
 {
     $isi = json_encode([$jenis === 'sukses' ? 'sukses' : 'gagal', mb_substr((string) $pesan, 0, 1500)]);

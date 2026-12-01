@@ -1,7 +1,6 @@
 <?php
 error_reporting(E_ALL);
 include __DIR__ . '/db.php';
-// Detail error hanya ditampilkan di laptop; di Vercel (VERCEL=1) atau APP_ENV=production disembunyikan.
 $produksi = getenv('VERCEL') || getenv('APP_ENV') === 'production';
 ini_set('display_errors', $produksi ? '0' : '1');
 
